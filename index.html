@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Temperature Control using Fuzzy Logic | Soft Computing Project</title>
+    <meta name="description"
+        content="Interactive demonstration of Temperature Control using Fuzzy Logic for Soft Computing mini project. Visualize membership functions, fuzzy rules, and defuzzification.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+    <!-- Ambient Background -->
+    <div class="ambient-bg">
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+        <div class="orb orb-3"></div>
+    </div>
+
+    <!-- Header -->
+    <header id="main-header">
+        <div class="header-content">
+            <div class="logo">
+                <div class="logo-icon">
+                    <svg viewBox="0 0 40 40" fill="none">
+                        <circle cx="20" cy="20" r="16" stroke="url(#grad1)" stroke-width="2.5" />
+                        <path d="M20 10 L20 30" stroke="url(#grad1)" stroke-width="2" stroke-linecap="round" />
+                        <path d="M15 14 L20 10 L25 14" stroke="url(#grad1)" stroke-width="2" stroke-linecap="round"
+                            stroke-linejoin="round" />
+                        <circle cx="20" cy="26" r="3" fill="url(#grad1)" />
+                        <defs>
+                            <linearGradient id="grad1" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" style="stop-color:#6366f1" />
+                                <stop offset="100%" style="stop-color:#ec4899" />
+                            </linearGradient>
+                        </defs>
+                    </svg>
+                </div>
+                <div>
+                    <h1>Fuzzy Temperature Controller</h1>
+                    <p class="subtitle">Soft Computing Mini Project</p>
+                </div>
+            </div>
+            <nav>
+                <a href="#simulation" class="nav-link active" data-section="simulation">Simulation</a>
+                <a href="#membership" class="nav-link" data-section="membership">Membership Functions</a>
+                <a href="#rules" class="nav-link" data-section="rules">Fuzzy Rules</a>
+                <a href="#theory" class="nav-link" data-section="theory">Theory</a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main>
+        <!-- Section: Simulation -->
+        <section id="simulation" class="section active">
+            <div class="section-header">
+                <span class="section-badge">Live Demo</span>
+                <h2>Temperature Control Simulation</h2>
+                <p>Adjust the temperature and setpoint to see fuzzy logic in action. The controller dynamically computes
+                    heater/cooler output.</p>
+            </div>
+
+            <div class="sim-grid">
+                <!-- Left: Controls -->
+                <div class="card glass-card controls-card">
+                    <h3><span class="card-icon">🎛️</span> Control Panel</h3>
+
+                    <div class="control-group">
+                        <label for="setpoint-slider">
+                            Desired Temperature (Setpoint)
+                            <span class="value-badge" id="setpoint-value">25°C</span>
+                        </label>
+                        <input type="range" id="setpoint-slider" min="10" max="40" value="25" step="0.5">
+                        <div class="range-labels">
+                            <span>10°C</span>
+                            <span>25°C</span>
+                            <span>40°C</span>
+                        </div>
+                    </div>
+
+                    <div class="control-group">
+                        <label for="current-temp-slider">
+                            Current Room Temperature
+                            <span class="value-badge" id="current-temp-value">20°C</span>
+                        </label>
+                        <input type="range" id="current-temp-slider" min="0" max="50" value="20" step="0.5">
+                        <div class="range-labels">
+                            <span>0°C</span>
+                            <span>25°C</span>
+                            <span>50°C</span>
+                        </div>
+                    </div>
+
+                    <div class="control-group">
+                        <label for="rate-slider">
+                            Rate of Change (°C/min)
+                            <span class="value-badge" id="rate-value">0.0</span>
+                        </label>
+                        <input type="range" id="rate-slider" min="-5" max="5" value="0" step="0.1">
+                        <div class="range-labels">
+                            <span>-5</span>
+                            <span>0</span>
+                            <span>+5</span>
+                        </div>
+                    </div>
+
+                    <button id="compute-btn" class="compute-btn" type="button">Compute</button>
+                </div>
+
+                <!-- Center: Thermometer & Gauges -->
+                <div class="card glass-card gauge-card">
+                    <h3><span class="card-icon">🌡️</span> System Status</h3>
+
+                    <div class="thermometer-container">
+                        <div class="thermometer">
+                            <div class="thermo-fill" id="thermo-fill"></div>
+                            <div class="thermo-marker" id="thermo-setpoint-marker">
+                                <span class="marker-label">SET</span>
+                            </div>
+                            <div class="thermo-scale">
+                                <span>50°</span>
+                                <span>40°</span>
+                                <span>30°</span>
+                                <span>20°</span>
+                                <span>10°</span>
+                                <span>0°</span>
+                            </div>
+                        </div>
+                        <div class="temp-display">
+                            <div class="temp-current">
+                                <span class="temp-number" id="display-temp">20.0</span>
+                                <span class="temp-unit">°C</span>
+                            </div>
+                            <div class="temp-status" id="temp-status">Warming needed</div>
+                        </div>
+                    </div>
+
+                    <div class="metrics-row">
+                        <div class="metric">
+                            <span class="metric-label">Error</span>
+                            <span class="metric-value" id="error-display">+5.0°C</span>
+                        </div>
+                        <div class="metric">
+                            <span class="metric-label">Rate</span>
+                            <span class="metric-value" id="rate-display">0.0°/min</span>
+                        </div>
+                        <div class="metric">
+                            <span class="metric-label">Output</span>
+                            <span class="metric-value" id="output-display">0%</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right: Output -->
+                <div class="card glass-card output-card">
+                    <h3><span class="card-icon">📊</span> Fuzzy Output</h3>
+                    <div class="output-action-name" id="output-action-name">No Change</div>
+
+                    <div class="output-gauge-container">
+                        <div class="output-gauge">
+                            <canvas id="output-gauge-canvas" width="280" height="160"></canvas>
+                            <div class="gauge-value" id="gauge-value-text">0%</div>
+                            <div class="gauge-label" id="gauge-label-text">No Action</div>
+                        </div>
+                    </div>
+
+                    <div class="output-breakdown">
+                        <h4>Active Rules</h4>
+                        <div class="active-rules-list" id="active-rules-list">
+                            <div class="rule-item">No rules active</div>
+                        </div>
+                    </div>
+
+                    <div class="output-breakdown">
+                        <h4>Fuzzified Inputs</h4>
+                        <div class="fuzz-inputs" id="fuzz-inputs">
+                            <!-- Dynamically filled -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Temperature History Chart -->
+            <div class="card glass-card chart-card">
+                <h3><span class="card-icon">📈</span> Temperature History</h3>
+                <canvas id="history-chart" width="1200" height="300"></canvas>
+            </div>
+        </section>
+
+        <!-- Section: Membership Functions -->
+        <section id="membership" class="section">
+            <div class="section-header">
+                <span class="section-badge">Visualization</span>
+                <h2>Membership Functions</h2>
+                <p>Visualize how crisp input values are mapped to fuzzy linguistic variables through membership
+                    functions.</p>
+            </div>
+
+            <div class="membership-grid">
+                <div class="card glass-card">
+                    <h3><span class="card-icon">🌡️</span> Temperature Error (Input 1)</h3>
+                    <p class="card-desc">Error = Setpoint − Current Temperature. Range: −30°C to +30°C</p>
+                    <canvas id="mf-error-canvas" width="600" height="280"></canvas>
+                    <div class="mf-legend" id="mf-error-legend"></div>
+                </div>
+
+                <div class="card glass-card">
+                    <h3><span class="card-icon">📉</span> Rate of Change (Input 2)</h3>
+                    <p class="card-desc">How fast the temperature is changing. Range: −5 to +5 °C/min</p>
+                    <canvas id="mf-rate-canvas" width="600" height="280"></canvas>
+                    <div class="mf-legend" id="mf-rate-legend"></div>
+                </div>
+
+                <div class="card glass-card full-width">
+                    <h3><span class="card-icon">⚡</span> Heater/Cooler Output</h3>
+                    <p class="card-desc">Output power. Negative = cooling, Positive = heating. Range: −100% to +100%</p>
+                    <canvas id="mf-output-canvas" width="1200" height="280"></canvas>
+                    <div class="mf-legend" id="mf-output-legend"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section: Fuzzy Rules -->
+        <section id="rules" class="section">
+            <div class="section-header">
+                <span class="section-badge">Rule Base</span>
+                <h2>Fuzzy Rules Matrix</h2>
+                <p>The brain of the fuzzy controller — a set of IF-THEN rules that map input conditions to output
+                    actions.</p>
+            </div>
+
+            <div class="card glass-card rules-table-card">
+                <div class="rules-table-wrapper">
+                    <table id="rules-table" class="rules-table">
+                        <thead>
+                            <tr>
+                                <th class="corner-cell">
+                                    <span class="row-header">Error →</span>
+                                    <span class="col-header">Rate ↓</span>
+                                </th>
+                                <th>NL<br><small>Neg Large</small></th>
+                                <th>NS<br><small>Neg Small</small></th>
+                                <th>ZE<br><small>Zero</small></th>
+                                <th>PS<br><small>Pos Small</small></th>
+                                <th>PL<br><small>Pos Large</small></th>
+                            </tr>
+                        </thead>
+                        <tbody id="rules-table-body">
+                            <!-- Filled by JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="rules-explanation">
+                <div class="card glass-card">
+                    <h3><span class="card-icon">💡</span> How to Read the Rules</h3>
+                    <div class="explanation-content">
+                        <div class="example-rule">
+                            <div class="rule-text">
+                                <strong>IF</strong> Error is <span class="tag tag-ps">Positive Large</span>
+                                <strong>AND</strong> Rate is <span class="tag tag-ze">Zero</span>
+                                <strong>THEN</strong> Output is <span class="tag tag-heat">Heat Strong</span>
+                            </div>
+                            <p class="rule-meaning">
+                                → Temperature is well <em>below</em> setpoint and not changing → Apply <strong>maximum
+                                    heating</strong>
+                            </p>
+                        </div>
+                        <div class="example-rule">
+                            <div class="rule-text">
+                                <strong>IF</strong> Error is <span class="tag tag-nl">Negative Large</span>
+                                <strong>AND</strong> Rate is <span class="tag tag-ze">Zero</span>
+                                <strong>THEN</strong> Output is <span class="tag tag-cool">Cool Strong</span>
+                            </div>
+                            <p class="rule-meaning">
+                                → Temperature is well <em>above</em> setpoint and not changing → Apply <strong>maximum
+                                    cooling</strong>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card glass-card">
+                    <h3><span class="card-icon">⚙️</span> Defuzzification Method</h3>
+                    <div class="explanation-content">
+                        <p>This controller uses the <strong>Centroid (Center of Gravity)</strong> method for
+                            defuzzification:</p>
+                        <div class="formula">
+                            <span class="formula-text">z* = Σ(μ(z) × z) / Σ μ(z)</span>
+                        </div>
+                        <p>The centroid method calculates the "center of mass" of the combined fuzzy output, producing a
+                            single crisp output value that best represents all active rules.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section: Theory -->
+        <section id="theory" class="section">
+            <div class="section-header">
+                <span class="section-badge">Learn</span>
+                <h2>Fuzzy Logic Theory</h2>
+                <p>Understanding the fundamentals of fuzzy logic and its application in control systems.</p>
+            </div>
+
+            <div class="theory-grid">
+                <div class="card glass-card theory-card">
+                    <div class="theory-number">01</div>
+                    <h3>What is Fuzzy Logic?</h3>
+                    <p>Fuzzy logic is a mathematical framework for dealing with uncertainty and imprecision. Unlike
+                        classical (Boolean) logic where values are strictly <strong>TRUE (1)</strong> or <strong>FALSE
+                            (0)</strong>, fuzzy logic allows values to range <strong>continuously between 0 and
+                            1</strong>.</p>
+                    <p>This makes it ideal for modeling human reasoning, where concepts like "hot," "warm," and "cold"
+                        don't have sharp boundaries.</p>
+                    <div class="theory-highlight">
+                        <strong>Key Insight:</strong> A temperature of 28°C could be 0.3 "warm" and 0.7 "hot"
+                        simultaneously — reflecting how humans naturally perceive temperature.
+                    </div>
+                </div>
+
+                <div class="card glass-card theory-card">
+                    <div class="theory-number">02</div>
+                    <h3>Fuzzy Control System Architecture</h3>
+                    <div class="architecture-flow">
+                        <div class="flow-step">
+                            <div class="flow-icon">📥</div>
+                            <div class="flow-label">Crisp Input</div>
+                            <div class="flow-desc">Sensor readings (temperature, rate)</div>
+                        </div>
+                        <div class="flow-arrow">→</div>
+                        <div class="flow-step">
+                            <div class="flow-icon">🔄</div>
+                            <div class="flow-label">Fuzzification</div>
+                            <div class="flow-desc">Map to membership functions</div>
+                        </div>
+                        <div class="flow-arrow">→</div>
+                        <div class="flow-step">
+                            <div class="flow-icon">🧠</div>
+                            <div class="flow-label">Inference</div>
+                            <div class="flow-desc">Apply fuzzy rules</div>
+                        </div>
+                        <div class="flow-arrow">→</div>
+                        <div class="flow-step">
+                            <div class="flow-icon">📤</div>
+                            <div class="flow-label">Defuzzification</div>
+                            <div class="flow-desc">Convert to crisp output</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card glass-card theory-card">
+                    <div class="theory-number">03</div>
+                    <h3>Membership Functions</h3>
+                    <p>Membership functions define the degree to which a value belongs to a fuzzy set. Common shapes
+                        include:</p>
+                    <ul class="theory-list">
+                        <li><strong>Triangular:</strong> Defined by three points (a, b, c). Peak at b with linear
+                            slopes. Simple and commonly used.</li>
+                        <li><strong>Trapezoidal:</strong> Defined by four points (a, b, c, d). Flat top between b and c.
+                            Used for broader categories like "very cold" or "very hot".</li>
+                        <li><strong>Gaussian:</strong> Bell-shaped curve defined by mean and standard deviation. Smooth
+                            and natural but computationally heavier.</li>
+                    </ul>
+                    <p>In this project, we use <strong>triangular and trapezoidal</strong> membership functions for
+                        efficiency and clarity.</p>
+                </div>
+
+                <div class="card glass-card theory-card">
+                    <div class="theory-number">04</div>
+                    <h3>Fuzzy Inference Process</h3>
+                    <p>The inference engine evaluates all rules simultaneously:</p>
+                    <ol class="theory-list numbered">
+                        <li><strong>Fuzzification:</strong> Convert each crisp input into degrees of membership across
+                            all linguistic terms.</li>
+                        <li><strong>Rule Evaluation:</strong> For each rule, compute the activation strength using the
+                            AND (minimum) operator on antecedent memberships.</li>
+                        <li><strong>Aggregation:</strong> Combine all rule outputs using the MAX operator to form a
+                            unified fuzzy output set.</li>
+                        <li><strong>Defuzzification:</strong> Convert the aggregated fuzzy set into a single crisp
+                            output value using the Centroid method.</li>
+                    </ol>
+                </div>
+
+                <div class="card glass-card theory-card">
+                    <div class="theory-number">05</div>
+                    <h3>Why Fuzzy Logic for Temperature Control?</h3>
+                    <ul class="theory-list advantages">
+                        <li><strong>No Mathematical Model Required:</strong> Unlike PID controllers, fuzzy controllers
+                            don't need a precise mathematical model of the system.</li>
+                        <li><strong>Handles Nonlinearity:</strong> Real-world thermal systems are inherently nonlinear;
+                            fuzzy logic handles this naturally.</li>
+                        <li><strong>Human-Like Reasoning:</strong> Rules can be written in natural language, making the
+                            system intuitive to design and tune.</li>
+                        <li><strong>Robust & Adaptive:</strong> Fuzzy controllers are less sensitive to noise and can
+                            handle imprecise sensor data gracefully.</li>
+                        <li><strong>Smooth Control:</strong> Produces smooth, gradual control actions rather than abrupt
+                            on/off switching.</li>
+                    </ul>
+                </div>
+
+                <div class="card glass-card theory-card">
+                    <div class="theory-number">06</div>
+                    <h3>Applications of Fuzzy Logic</h3>
+                    <div class="applications-grid">
+                        <div class="app-item">
+                            <span class="app-icon">🏠</span>
+                            <span>HVAC Systems</span>
+                        </div>
+                        <div class="app-item">
+                            <span class="app-icon">🚗</span>
+                            <span>Anti-lock Braking</span>
+                        </div>
+                        <div class="app-item">
+                            <span class="app-icon">👕</span>
+                            <span>Washing Machines</span>
+                        </div>
+                        <div class="app-item">
+                            <span class="app-icon">📷</span>
+                            <span>Auto Focus Cameras</span>
+                        </div>
+                        <div class="app-item">
+                            <span class="app-icon">🚇</span>
+                            <span>Train Control Systems</span>
+                        </div>
+                        <div class="app-item">
+                            <span class="app-icon">🏭</span>
+                            <span>Industrial Automation</span>
+                        </div>
+                        <div class="app-item">
+                            <span class="app-icon">💊</span>
+                            <span>Medical Diagnosis</span>
+                        </div>
+                        <div class="app-item">
+                            <span class="app-icon">📊</span>
+                            <span>Stock Trading</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-content">
+            <p>Temperature Control using Fuzzy Logic — Soft Computing Mini Project</p>
+
+        </div>
+    </footer>
+
+    <script src="fuzzy-engine.js"></script>
+    <script src="charts.js"></script>
+    <script src="app.js"></script>
+</body>
+
+</html>
